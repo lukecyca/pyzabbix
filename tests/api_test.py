@@ -160,6 +160,16 @@ def test_attr_syntax_args(requests_mock):
     assert result == {"itemids": ["22982", "22986"]}
 
 
+@pytest.mark.parametrize("ids", [[1662], ["1", "2"], (1, 2), []])
+def test_attr_syntax_array_param(requests_mock, ids):
+    _zabbix_requests_mock_factory(
+        requests_mock, json={"jsonrpc": "2.0", "result": {}, "id": 0}
+    )
+    zapi = ZabbixAPI("http://example.com", detect_version=False)
+    zapi.usermacro.delete(ids)
+    assert requests_mock.last_request.json()["params"] == list(ids)
+
+
 def test_attr_syntax_args_and_kwargs_raises():
     with pytest.raises(
         TypeError,

@@ -195,7 +195,7 @@ class ZabbixAPI:
         payload = {
             "jsonrpc": "2.0",
             "method": method,
-            "params": params or {},
+            "params": params if params is not None else {},
             "id": self.id,
         }
         headers = {}
@@ -276,6 +276,9 @@ class ZabbixAPIMethod:
         if args and kwargs:
             raise TypeError("Found both args and kwargs")
 
+        # A single list or tuple already represents the JSON-RPC parameter array.
+        if len(args) == 1 and isinstance(args[0], (list, tuple)):
+            return self._parent.do_request(self._method, args[0])["result"]
         return self._parent.do_request(self._method, args or kwargs)["result"]
 
 
